@@ -18,6 +18,7 @@ interface State {
   files: Record<string, string>
   log: { at: string; text: string }[]
   set: (p: Partial<State>) => void
+  setPages: (assignmentId: string, p: Page[]) => void
   record: (text: string, alert?: boolean) => void
 }
 export const useApp = create<State>()(persist((set) => ({
@@ -26,6 +27,7 @@ export const useApp = create<State>()(persist((set) => ({
   files: { 'index.html': '<h1>Halo</h1>\n<script>console.log("jalan")</script>', 'main.js': 'console.log(1 + 1)' },
   log: [],
   set: (p) => set(p),
+  setPages: (id, p) => set((s) => ({ pages: { ...s.pages, [id]: p } })),
   record: (text, alert) => {
     set((s) => ({ log: [{ at: new Date().toLocaleString('id-ID'), text }, ...s.log].slice(0, 100) }))
     if (alert) void notify(text)
