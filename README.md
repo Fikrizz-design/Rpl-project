@@ -9,7 +9,32 @@ Perlu Node 18+, JDK 17, Android Studio.
 
 Icon dan splash: taruh `assets/logo.png` (1024x1024), lalu `npx @capacitor/assets generate --android`.
 
-## Status (belum diuji build)
-Demo satu perangkat: ganti peran Guru/Siswa lewat Keluar. Login bukan autentikasi sungguhan.
-Ada: tugas, foto/unggah, kirim, review rubrik, Learning Gate, asesmen, poin, progres, notifikasi lokal, riwayat, editor multi-file, run HTML/JS/SQL, materi teks dari guru, mode gelap.
-Belum: AI verification, sinkron antar-HP/backend, runtime Python/C++/PHP, kelola project penuh, crop/rotate, shadcn/ui, upload file materi, ikon/splash, test.
+## Setup cloud
+1. Firebase: aktifkan Authentication (Email/Password) dan Firestore, pasang `firestore.rules`.
+2. Supabase: Authentication > Third-Party Auth > Firebase (isi Project ID), lalu jalankan `supabase/schema.sql`.
+3. Salin `.env.example` ke `.env` dan isi (di Vercel: Environment Variables).
+4. Siswa/guru daftar di aplikasi, lalu admin mengaktifkan dengan `scripts/set-claims.mjs`.
+   `serviceAccount.json` diunduh dari Firebase > Service accounts. JANGAN di-commit atau dibagikan.
+
+## Unduh APK
+1. Upload isi folder ini ke repo GitHub (termasuk `.github`), tanpa `.env` dan `serviceAccount.json`.
+2. Settings > Secrets and variables > Actions: tambahkan 6 variabel `VITE_` Firebase/Supabase.
+3. Tab Actions > Build APK > Run workflow. APK muncul di halaman Releases.
+4. Untuk tombol unduh di web (repo publik), isi di Vercel:
+   `VITE_APK_URL=https://github.com/USER/REPO/releases/latest/download/rpl-mentor.apk`
+
+APK ini versi debug untuk uji coba; uninstall versi lama sebelum memasang yang baru.
+
+---
+Credit by Fikri X Rpl
+
+## Fitur server
+1. SQL Editor: jalankan `supabase/02_full.sql`.
+2. `npx supabase login` lalu `npx supabase link --project-ref REF`
+3. `npx supabase secrets set ANTHROPIC_API_KEY=... JUDGE0_URL=... JUDGE0_TOKEN=...`
+4. `npx supabase functions deploy ai-verify run-code --no-verify-jwt` (token tetap diperiksa di dalam fungsi)
+
+AI mengirim foto kiriman siswa ke API Anthropic (berbayar). C++/PHP butuh server Judge0.
+
+## Status (belum diuji)
+Notifikasi hanya saat aplikasi terbuka. Belum: push (FCM), crop, kelola project, shadcn/ui, test.

@@ -7,6 +7,7 @@ import { python } from '@codemirror/lang-python'
 import { sql } from '@codemirror/lang-sql'
 import { php } from '@codemirror/lang-php'
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url'
+import { supabase } from '../../services/cloud'
 import { Button } from '../../components/ui/button'
 import { useApp } from '../../stores'
 const langs = { html, js: javascript, cpp, py: python, sql, php }
@@ -51,7 +52,19 @@ export function Editor() {
     const rest = { ...files }; delete rest[name]
     set({ files: rest }); setName(Object.keys(rest)[0]); setOut([])
   }
+  async function runRemote() {
+    setOut(['Mengompilasi…'])
+    const { data, error } = await supabase.functions.invoke('run-code', { body: { lang: ext, code: files[name] } })
+    setOut([error ? 'Compiler belum bisa dipakai. Cek deploy dan JUDGE0_URL.' : data.text])
+  }
+  function runPython() {
+    const code = JSON.stringify(files[name]).replace(/</g, '\\u003c')
+    setOut(['Memuat Python (butuh internet)…'])
+    setRun({ n: run.n + 1, doc: hook + `<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script><script>loadPyodide().then(p=>{p.setStdout({batched:console.log});p.setStderr({batched:console.log});return p.runPythonAsync(${code})}).then(()=>console.log('Selesai')).catch(e=>console.log(e.message))</script>` })
+  }
   function execute() {
+    if (ext === 'py') return runPython()
+    if (ext === 'cpp' || ext === 'php') return void runRemote()
     if (ext === 'sql') return void runSql()
     if (ext !== 'html' && ext !== 'js') return setOut([`Runtime .${ext} belum diintegrasikan.`])
     setOut([])

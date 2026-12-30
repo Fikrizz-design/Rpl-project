@@ -1,5 +1,7 @@
+import { Credit } from '../../components/shared/Credit'
 import { Link } from 'react-router-dom'
 import { BarChart3, BookOpen, ClipboardCheck, ClipboardList, Code2, LogOut, Moon } from 'lucide-react'
+import { logout } from '../../services/cloud'
 import { isPassed, useApp } from '../../stores'
 const menu = [
   ['/tugas', 'Tugas', ClipboardList], ['/pustaka', 'Pustaka', BookOpen], ['/editor', 'Editor kode', Code2],
@@ -27,7 +29,8 @@ export function Dashboard() {
     </div>
     <div className="flex justify-between text-sm">
       <button type="button" className="flex gap-2 p-3" onClick={() => set({ dark: !dark })}><Moon size={18} />{dark ? 'Mode terang' : 'Mode gelap'}</button>
-      <button type="button" className="flex gap-2 p-3" onClick={() => set({ user: null })}><LogOut size={18} />Keluar</button>
+      <button type="button" className="flex gap-2 p-3" onClick={() => void logout()}><LogOut size={18} />Keluar</button>
     </div>
+      <Credit />
   </>)
 }

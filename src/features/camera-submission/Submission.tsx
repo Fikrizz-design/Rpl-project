@@ -5,6 +5,7 @@ import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Button } from '../../components/ui/button'
 import { Notice } from '../../components/shared/states'
 import { useApp } from '../../stores'
+import { submit } from '../../services/cloud'
 import { Review } from '../teacher/Review'
 import { isPassed } from '../../stores'
 import type { Page } from '../../types'
@@ -24,7 +25,7 @@ export function CameraSubmission() {
   const setPages = useApp((s) => s.setPages)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const { user, submissions, set, record } = useApp()
+  const { user, submissions, record } = useApp()
   const sub = submissions[id]
   const locked = !!sub && (sub.status === 'submitted' || isPassed(sub))
   async function upload(file?: File) {
@@ -40,9 +41,29 @@ export function CameraSubmission() {
     }
     reader.readAsDataURL(file)
   }
-  function send() {
-    set({ submissions: { ...submissions, [id]: { status: 'submitted', score: 0, feedback: '' } } })
-    record('Tugas dikirim siswa', true)
+  async function send() {
+    if (!user) return
+    setBusy(true); setError('')
+    try {
+      await submit(user, id, pages)
+      record('Tugas dikirim', true)
+    } catch { setError('Gagal mengirim. Periksa internet, lalu coba lagi.') } finally { setBusy(false) }
+  }
+  async function rotate(page: Page) {
+    setBusy(true); setError('')
+    try {
+      const file = await Filesystem.readFile({ path: page.path, directory: Directory.Data })
+      const img = new Image()
+      img.src = `data:image/jpeg;base64,${file.data}`
+      await img.decode()
+      const c = document.createElement('canvas')
+      c.width = img.height; c.height = img.width
+      const g = c.getContext('2d')!
+      g.translate(c.width, 0); g.rotate(Math.PI / 2); g.drawImage(img, 0, 0)
+      const next = { id: page.id, path: `page-${Date.now()}.jpg` }
+      await Filesystem.writeFile({ path: next.path, data: c.toDataURL('image/jpeg', 0.85).split(',')[1], directory: Directory.Data })
+      setPages(id, (useApp.getState().pages[id] ?? []).map((p) => (p.id === page.id ? next : p)))
+    } catch { setError('Foto gagal diputar.') } finally { setBusy(false) }
   }
   async function capture(replace?: Page) {
     setBusy(true); setError('')
@@ -59,12 +80,13 @@ export function CameraSubmission() {
   }
   return (<>
     <h1 className="text-2xl font-bold">Foto catatan</h1>
-    {!pages.length && <Notice>Belum ada halaman.</Notice>}
+    {user?.role === 'student' && !pages.length && <Notice>Belum ada halaman.</Notice>}
     {pages.map((p) => (
       <div key={p.id} className="space-y-2">
         <Preview path={p.path} />
         {user?.role === 'student' && !locked && <>
           <Button disabled={busy} onClick={() => capture(p)}>Foto ulang</Button>{' '}
+          <Button disabled={busy} onClick={() => rotate(p)}>Putar</Button>{' '}
           <Button disabled={busy} onClick={() => setPages(id, pages.filter((x) => x.id !== p.id))}>Hapus</Button></>}
       </div>))}
     {error && <Notice>{error}</Notice>}

@@ -1,12 +1,13 @@
 import type { Assignment } from '../types'
+import { supabase, sync } from '../services/cloud'
 import { useApp } from '../stores'
 export interface AssignmentRepository { list(): Promise<Assignment[]>; create(a: Omit<Assignment, 'id'>): Promise<void> }
-// Implementasi lokal. Ganti dengan API saat backend siap.
 export const assignments: AssignmentRepository = {
-  async list() { return useApp.getState().assignments },
+  async list() { await sync(); return useApp.getState().assignments },
   async create(a) {
-    const s = useApp.getState()
-    s.set({ assignments: [...s.assignments, { ...a, id: `a${Date.now()}` }] })
-    s.record(`Tugas baru: ${a.title}`, true)
+    const { error } = await supabase.from('assignments').insert(a)
+    if (error) { useApp.getState().set({ notice: 'Tugas gagal disimpan.' }); throw error }
+    useApp.getState().record(`Tugas baru: ${a.title}`, true)
+    await sync()
   },
 }

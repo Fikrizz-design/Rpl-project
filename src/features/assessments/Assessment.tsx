@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { supabase } from '../../services/cloud'
 import { Button } from '../../components/ui/button'
 import { Notice } from '../../components/shared/states'
 import { isPassed, useApp } from '../../stores'
@@ -12,7 +13,10 @@ export function Assessment() {
   if (!isPassed(submissions.a1)) return <Notice>Terkunci. Lulus tugas Flowchart login dulu.</Notice>
   function finish() {
     const score = Math.round((questions.filter((x, i) => ans[i] === x.a).length / questions.length) * 100)
-    set({ quiz: score }); record(`Asesmen selesai: ${score}`)
+    set({ quiz: score })
+    const me = useApp.getState().user
+    if (me) void supabase.from('results').upsert({ student_uid: me.uid, student_name: me.name, score }).then((r) => { if (r.error) set({ notice: 'Nilai asesmen belum tersimpan.' }) })
+    record(`Asesmen selesai: ${score}`)
   }
   return (<>
     {quiz !== null && <p>Nilai terakhir: {quiz}</p>}

@@ -1,21 +1,34 @@
+import { Credit } from '../../components/shared/Credit'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from 'react-router-dom'
-import { z } from 'zod'
+import { Navigate } from 'react-router-dom'
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from 'firebase/auth'
 import { Button } from '../../components/ui/button'
+import { auth } from '../../services/cloud'
 import { useApp } from '../../stores'
-const schema = z.object({ name: z.string().trim().min(2, 'Isi nama minimal 2 huruf'), role: z.enum(['student', 'teacher']) })
 export function Login() {
-  const set = useApp((s) => s.set)
-  const navigate = useNavigate()
-  const { register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { name: '', role: 'student' } })
+  const { user, notice } = useApp()
+  const [isNew, setNew] = useState(false), [error, setError] = useState('')
+  const { register, handleSubmit, formState: { isSubmitting } } = useForm<{ name: string; email: string; password: string }>()
+  if (user) return <Navigate to="/" replace />
+  const onSubmit = handleSubmit(async (v) => {
+    setError('')
+    try {
+      if (isNew) {
+        const c = await createUserWithEmailAndPassword(auth, v.email, v.password)
+        await updateProfile(c.user, { displayName: v.name.trim() })
+      } else await signInWithEmailAndPassword(auth, v.email, v.password)
+    } catch { setError(isNew ? 'Pendaftaran gagal. Cek email, dan pakai sandi minimal 6 karakter.' : 'Email atau kata sandi salah.') }
+  })
   return (
-    <form className="mx-auto max-w-sm space-y-4 p-6 pt-20" onSubmit={handleSubmit((v) => { set({ user: { name: v.name, role: v.role } }); navigate('/') })}>
-      <div className="hero text-center"><p className="text-4xl">&lt;/&gt;</p><h1>RPL Mentor</h1><p>Belajar, praktik, dan tumbuh bersama.</p></div>
-      <p className="text-sm">Mode demo, tanpa kata sandi.</p>
-      <input {...register('name')} placeholder="Nama" className="w-full rounded-lg border p-3" />
-      {errors.name && <p className="text-sm text-red-700">{errors.name.message}</p>}
-      <select {...register('role')} className="w-full rounded-lg border p-3"><option value="student">Siswa</option><option value="teacher">Guru</option></select>
-      <Button type="submit" className="w-full">Masuk</Button>
+    <form className="mx-auto max-w-sm space-y-4 p-6 pt-12" onSubmit={onSubmit}>
+      <div className="hero text-center"><h1>RPL Mentor</h1><p>Belajar, praktik, dan tumbuh bersama.</p></div>
+      {isNew && <input {...register('name', { required: isNew, shouldUnregister: true })} placeholder="Nama lengkap" className="field" />}
+      <input {...register('email', { required: true })} type="email" placeholder="Email" className="field" />
+      <input {...register('password', { required: true })} type="password" placeholder="Kata sandi" className="field" />
+      {(error || notice) && <p role="alert" className="text-sm text-red-700">{error || notice}</p>}
+      <Button type="submit" className="w-full" disabled={isSubmitting}>{isNew ? 'Daftar' : 'Masuk'}</Button>
+      <button type="button" className="w-full p-2 text-sm underline" onClick={() => setNew(!isNew)}>{isNew ? 'Sudah punya akun' : 'Buat akun'}</button>
+      <Credit />
     </form>)
 }
