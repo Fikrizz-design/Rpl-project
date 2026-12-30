@@ -17,7 +17,7 @@ function Card({ sub }: { sub: Submission }) {
   }
   const score = marks.reduce((a, b) => a + b, 0)
   useEffect(() => {
-    void supabase.storage.from('tugas').createSignedUrls(sub.paths, 3600).then((r) => setUrls(r.data?.map((x) => x.signedUrl) ?? []))
+    void supabase.storage.from('tugas').createSignedUrls(sub.paths, 3600).then((r) => setUrls(r.data?.flatMap((x) => (x.signedUrl ? [x.signedUrl] : [])) ?? []))
   }, [sub.paths])
   async function save() {
     const { error } = await supabase.from('submissions').update({ status: 'reviewed', score, feedback })
