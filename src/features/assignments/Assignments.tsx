@@ -14,7 +14,7 @@ export function Assignments() {
     <h1 className="text-2xl font-bold">Tugas</h1>
     {role === 'teacher' && <NewAssignment />}
     {q.data.map((a) => (
-      <Link key={a.id} to={`/tugas/${a.id}`} className="block rounded-xl border p-4">
+      <Link key={a.id} to={`/tugas/${a.id}`} className="block card">
         <h2 className="font-semibold">{a.title}</h2>
         <p className="text-sm">{a.description} Tenggat {a.due}.</p>
       </Link>))}

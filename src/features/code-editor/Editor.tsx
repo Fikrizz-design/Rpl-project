@@ -6,6 +6,7 @@ import { cpp } from '@codemirror/lang-cpp'
 import { python } from '@codemirror/lang-python'
 import { sql } from '@codemirror/lang-sql'
 import { php } from '@codemirror/lang-php'
+import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url'
 import { Button } from '../../components/ui/button'
 import { useApp } from '../../stores'
 const langs = { html, js: javascript, cpp, py: python, sql, php }
@@ -34,7 +35,24 @@ export function Editor() {
     window.addEventListener('message', on)
     return () => window.removeEventListener('message', on)
   }, [])
+  async function runSql() {
+    setOut(['Menjalankan…'])
+    try {
+      const { default: initSqlJs } = await import('sql.js')
+      const SQL = await initSqlJs({ locateFile: () => wasmUrl })
+      const db = new SQL.Database()
+      try {
+        const res = db.exec(files[name])
+        setOut(res.length ? res.flatMap((r) => [r.columns.join(' | '), ...r.values.map((v) => v.join(' | '))]) : ['Berhasil, tanpa baris hasil.'])
+      } finally { db.close() }
+    } catch (e) { setOut([e instanceof Error ? e.message : String(e)]) }
+  }
+  function remove() {
+    const rest = { ...files }; delete rest[name]
+    set({ files: rest }); setName(Object.keys(rest)[0]); setOut([])
+  }
   function execute() {
+    if (ext === 'sql') return void runSql()
     if (ext !== 'html' && ext !== 'js') return setOut([`Runtime .${ext} belum diintegrasikan.`])
     setOut([])
     setRun({ n: run.n + 1, doc: hook + (ext === 'js' ? `<script>${files[name]}</script>` : files[name]) })
@@ -48,7 +66,8 @@ export function Editor() {
     <select className="field" value={name} onChange={(e) => setName(e.target.value)}>{Object.keys(files).map((f) => <option key={f}>{f}</option>)}</select>
     <div className="flex gap-2"><input className="field" placeholder="file baru, mis. app.py" value={newName} onChange={(e) => setNewName(e.target.value)} /><Button onClick={add}>Tambah</Button></div>
     <div ref={host} className="overflow-auto rounded-lg border bg-white text-ink" />
-    <Button onClick={execute}>Jalankan</Button>
+    <div className="flex gap-2"><Button className="flex-1" onClick={execute}>Jalankan</Button>
+      <Button disabled={Object.keys(files).length < 2} onClick={remove}>Hapus file</Button></div>
     <iframe key={run.n} ref={frame} title="Hasil" sandbox="allow-scripts" srcDoc={run.doc} className="h-40 w-full rounded-lg border bg-white" />
     <pre className="whitespace-pre-wrap text-sm">{out.join('\n')}</pre>
   </>)

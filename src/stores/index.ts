@@ -15,6 +15,7 @@ interface State {
   pages: Record<string, Page[]>
   submissions: Record<string, Submission>
   quiz: number | null
+  materials: { title: string; body: string }[]
   files: Record<string, string>
   log: { at: string; text: string }[]
   set: (p: Partial<State>) => void
@@ -22,7 +23,7 @@ interface State {
   record: (text: string, alert?: boolean) => void
 }
 export const useApp = create<State>()(persist((set) => ({
-  user: null, dark: false, pages: {}, submissions: {}, quiz: null,
+  user: null, dark: false, pages: {}, submissions: {}, quiz: null, materials: [],
   assignments: [{ id: 'a1', title: 'Flowchart login', description: 'Gambar di buku, lalu foto.', due: '2027-01-11' }],
   files: { 'index.html': '<h1>Halo</h1>\n<script>console.log("jalan")</script>', 'main.js': 'console.log(1 + 1)' },
   log: [],

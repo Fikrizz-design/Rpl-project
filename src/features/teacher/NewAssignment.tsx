@@ -10,7 +10,7 @@ export function NewAssignment() {
     await client.invalidateQueries({ queryKey: ['assignments'] })
     setTitle(''); setDesc(''); setDue('')
   }
-  return (<div className="space-y-2 rounded-xl border p-3">
+  return (<div className="space-y-2 card">
     <input className="field" placeholder="Judul tugas" value={title} onChange={(e) => setTitle(e.target.value)} />
     <textarea className="field" placeholder="Petunjuk" value={description} onChange={(e) => setDesc(e.target.value)} />
     <input className="field" type="date" value={due} onChange={(e) => setDue(e.target.value)} />

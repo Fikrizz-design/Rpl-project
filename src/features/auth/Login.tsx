@@ -11,7 +11,7 @@ export function Login() {
   const { register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { name: '', role: 'student' } })
   return (
     <form className="mx-auto max-w-sm space-y-4 p-6 pt-20" onSubmit={handleSubmit((v) => { set({ user: { name: v.name, role: v.role } }); navigate('/') })}>
-      <h1 className="text-3xl font-bold">RPL Mentor</h1>
+      <div className="hero text-center"><p className="text-4xl">&lt;/&gt;</p><h1>RPL Mentor</h1><p>Belajar, praktik, dan tumbuh bersama.</p></div>
       <p className="text-sm">Mode demo, tanpa kata sandi.</p>
       <input {...register('name')} placeholder="Nama" className="w-full rounded-lg border p-3" />
       {errors.name && <p className="text-sm text-red-700">{errors.name.message}</p>}
