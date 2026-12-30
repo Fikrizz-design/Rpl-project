@@ -1,8 +1,16 @@
 @tailwind base; @tailwind components; @tailwind utilities;
-body { @apply bg-paper text-ink; }
+body { @apply bg-paper text-ink antialiased; font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  background-image: radial-gradient(circle at 100% 0, rgb(11 110 105 / .12), transparent 40%); background-attachment: fixed; }
 .dark body { @apply bg-ink text-paper; }
-.field { @apply w-full rounded-lg border bg-white p-3 text-ink; }
-h1 { @apply text-2xl font-bold; }
-.card { @apply rounded-2xl border border-brand/10 bg-white p-4 shadow-sm; }
-.dark .card { @apply border-white/10 bg-white/5; }
-.hero { @apply rounded-3xl bg-gradient-to-br from-brand to-ink p-6 text-white shadow-lg; }
+h1 { @apply text-2xl font-extrabold tracking-tight; }
+h2 { @apply font-bold; }
+input[type=range], input[type=radio], progress { accent-color: #0B6E69; }
+progress { @apply h-3 w-full overflow-hidden rounded-full; }
+progress::-webkit-progress-bar { @apply bg-brand/15; }
+progress::-webkit-progress-value { @apply rounded-full bg-brand; }
+.field { @apply w-full rounded-2xl border border-ink/10 bg-white p-3.5 text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15; }
+.card { @apply rounded-3xl border border-ink/5 bg-white p-4 shadow-[0_8px_24px_-12px_rgba(16,42,51,.25)]; }
+.dark .card { @apply border-white/10 bg-white/5 shadow-none; }
+.hero { @apply relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand via-brand to-ink p-6 text-white shadow-xl; }
+.hero::after { content: '</>'; @apply pointer-events-none absolute -bottom-5 right-2 text-8xl font-black text-white/10; }
+.badge { @apply shrink-0 rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand dark:bg-accent/20 dark:text-accent; }

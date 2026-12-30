@@ -22,7 +22,8 @@ export function Login() {
   })
   return (
     <form className="mx-auto max-w-sm space-y-4 p-6 pt-12" onSubmit={onSubmit}>
-      <div className="hero text-center"><h1>RPL Mentor</h1><p>Belajar, praktik, dan tumbuh bersama.</p></div>
+      <div className="hero space-y-2 py-10"><p className="text-4xl font-black text-accent">&lt;/&gt;</p><h1>RPL Mentor</h1><p className="text-sm">Belajar, praktik, dan tumbuh bersama.</p></div>
+      <h2 className="text-xl">{isNew ? 'Buat akun baru' : 'Masuk ke akunmu'}</h2>
       {isNew && <input {...register('name', { required: isNew, shouldUnregister: true })} placeholder="Nama lengkap" className="field" />}
       <input {...register('email', { required: true })} type="email" placeholder="Email" className="field" />
       <input {...register('password', { required: true })} type="password" placeholder="Kata sandi" className="field" />

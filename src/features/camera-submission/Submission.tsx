@@ -85,9 +85,9 @@ export function CameraSubmission() {
       <div key={p.id} className="space-y-2">
         <Preview path={p.path} />
         {user?.role === 'student' && !locked && <>
-          <Button disabled={busy} onClick={() => capture(p)}>Foto ulang</Button>{' '}
-          <Button disabled={busy} onClick={() => rotate(p)}>Putar</Button>{' '}
-          <Button disabled={busy} onClick={() => setPages(id, pages.filter((x) => x.id !== p.id))}>Hapus</Button></>}
+          <Button variant="soft" disabled={busy} onClick={() => capture(p)}>Foto ulang</Button>{' '}
+          <Button variant="soft" disabled={busy} onClick={() => rotate(p)}>Putar</Button>{' '}
+          <Button variant="soft" disabled={busy} onClick={() => setPages(id, pages.filter((x) => x.id !== p.id))}>Hapus</Button></>}
       </div>))}
     {error && <Notice>{error}</Notice>}
     {user?.role === 'teacher' ? <Review id={id} /> : <>
